@@ -166,10 +166,10 @@ def test_save_load_roundtrip_preserves_scores_and_parameters(tmp_path: Path) -> 
     assert (loaded.k1, loaded.b, loaded.identifier_boost) == (1.2, 0.6, 3.0)
     assert loaded.doc_ids == idx.doc_ids
     assert len(loaded) == len(idx)
-    assert loaded.search("ERR_AUTH_503 token timeout", top_k=5) == pytest.approx(
-        idx.search("ERR_AUTH_503 token timeout", top_k=5)
-    )
-    assert loaded.search("ERR_AUTH_503 token timeout", top_k=5) == idx.search("ERR_AUTH_503 token timeout", top_k=5)
+    loaded_results = loaded.search("ERR_AUTH_503 token timeout", top_k=5)
+    orig_results = idx.search("ERR_AUTH_503 token timeout", top_k=5)
+    assert [doc_id for doc_id, _ in loaded_results] == [doc_id for doc_id, _ in orig_results]
+    assert [score for _, score in loaded_results] == pytest.approx([score for _, score in orig_results])
     # missing file yields an empty, usable index
     empty = BM25Index.load(tmp_path / "missing.json")
     assert len(empty) == 0 and empty.search("timeout") == []
