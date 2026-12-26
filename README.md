@@ -70,3 +70,9 @@ Full report: [eval/report.txt](eval/report.txt)
 | **`full` (Hybrid + Graph)** | **1.000** | **1.000** | **0** | **1.000** | **1.000** | **1.000** | **1.000** |
 
 - **Test Suite:** `100 passed` via `pytest` (verified on Python 3.10 & 3.12 in CI).
+
+## Known Limitations & Future Improvements
+
+- **Corpus size:** Bundled evaluation runs on 12 curated queries over `sample_data/` (service docs, RFC 9110 excerpt, and incident logs); larger corpora will require an external vector database (e.g., Qdrant/FAISS) and incremental graph updates.
+- **Entity extraction:** Regex/rule-based technical entity extraction works well for structured service names and error codes, but unstructured prose benefits from NER/LLM-assisted extraction.
+- **Future work:** Add streaming FastAPI responses, pluggable FAISS/pgvector backends, and benchmark against larger multi-hop QA datasets.
