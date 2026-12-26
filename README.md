@@ -1,5 +1,7 @@
 # Hybrid GraphRAG Engine (`hybrid-graphrag`)
 
+[![CI](https://github.com/Aryan-Patil-git/hybrid-graphrag/actions/workflows/ci.yml/badge.svg)](https://github.com/Aryan-Patil-git/hybrid-graphrag/actions/workflows/ci.yml)
+
 A hybrid retrieval-augmented generation engine for technical documentation, RFCs, and microservice crash logs that combines **BM25 lexical search**, **dense vector retrieval**, and **$k$-hop knowledge graph traversal** fused via **Reciprocal Rank Fusion (RRF)** with **strict source-citation enforcement**.
 
 ## Features
@@ -33,3 +35,38 @@ hybrid-graphrag/
 ├── eval/              # Evaluation queries, runner, and reports
 └── tests/             # Unit, API, and evaluation tests
 ```
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Docs["Docs, RFCs, PDFs\n& Crash Logs"] --> Ingest["Ingestion & Entity\nExtraction"]
+    Ingest --> BM25["BM25 Lexical Index"]
+    Ingest --> Vec["Dense Vector Store"]
+    Ingest --> KG["Knowledge Graph\n(NetworkX / SQLite)"]
+    Query["User Query"] --> BM25 & Vec & KG
+    BM25 & Vec & KG --> RRF["Reciprocal Rank Fusion\n& Reranker"]
+    RRF --> Gen["Answer Composer"]
+    Gen --> Cite["Strict Citation\nEnforcer"]
+    Cite --> Resp["Cited Response\n(CLI / FastAPI)"]
+```
+
+## Reproducible Evaluation Results
+
+> **Dataset disclosure:** Measured on the bundled 12-query evaluation benchmark (`eval/queries.json`) over `sample_data/` (service docs, RFC 9110 excerpt, and microservice incident logs).
+
+Reproduce locally:
+```bash
+python eval/evaluate.py
+```
+
+Full report: [eval/report.txt](eval/report.txt)
+
+| Mode | Citation Accuracy | Citation Validity | Unsupported Claims | Entity Recall | Source Recall | Multi-Hop Recall | Full Chain |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `bm25` | 1.000 | 1.000 | 0 | 0.931 | 1.000 | 0.000 | 0.000 |
+| `vector` | 1.000 | 1.000 | 0 | 0.917 | 1.000 | 0.000 | 0.000 |
+| `hybrid-no-graph` | 1.000 | 1.000 | 0 | 0.931 | 0.958 | 0.000 | 0.000 |
+| **`full` (Hybrid + Graph)** | **1.000** | **1.000** | **0** | **1.000** | **1.000** | **1.000** | **1.000** |
+
+- **Test Suite:** `100 passed` via `pytest` (verified on Python 3.10 & 3.12 in CI).
