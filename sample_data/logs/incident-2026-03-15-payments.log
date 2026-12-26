@@ -1,0 +1,13 @@
+2026-03-15T14:20:01.100Z INFO  [checkout-service] request_id=req-1c07 calling payment-service POST /v1/payments/charge
+2026-03-15T14:20:06.210Z ERROR [bank-gateway] request_id=req-1c07 ERR_BANK_TIMEOUT no response from card network after 4000ms
+2026-03-15T14:20:06.220Z ERROR [payment-service] request_id=req-1c07 ERR_PAYMENT_TIMEOUT authorization failed after 1 retry: caused by bank-gateway ERR_BANK_TIMEOUT
+Traceback (most recent call last):
+  File "payment_service/charge.py", line 88, in authorize
+    return self.gateway.charge(card, amount)
+  File "payment_service/bank_client.py", line 41, in charge
+    raise PaymentTimeout("bank-gateway did not respond")
+payment_service.errors.PaymentTimeout: ERR_PAYMENT_TIMEOUT
+2026-03-15T14:20:06.320Z ERROR [checkout-service] request_id=req-1c07 ERR_CHECKOUT_500 POST /v1/checkout failed: caused by payment-service ERR_PAYMENT_TIMEOUT
+2026-03-15T14:20:06.330Z ERROR [gateway] request_id=req-1c07 ERR_GATEWAY_504 checkout-service timed out after 10s: caused by payment-service ERR_PAYMENT_TIMEOUT
+    at Gateway.forward (gateway/router.py:88)
+    at Gateway.serve (gateway/server.py:41)

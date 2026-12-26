@@ -1,0 +1,13 @@
+# Core runtime dependencies (all pure-Python or wheels; no model downloads required)
+numpy>=1.24
+networkx>=3.0
+fastapi>=0.100
+uvicorn>=0.23
+pydantic>=2.0
+httpx>=0.24
+
+# Optional: PDF ingestion (gracefully skipped when absent)
+pypdf>=3.0
+
+# Development / tests
+pytest>=7.0

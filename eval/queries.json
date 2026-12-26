@@ -1,0 +1,110 @@
+[
+  {
+    "id": "cascade-checkout",
+    "query": "Why does checkout-service return ERR_CHECKOUT_500 when redis-cache runs out of memory?",
+    "expected_entities": ["checkout-service", "redis-cache", "ERR_CHECKOUT_500", "ERR_AUTH_503", "ERR_TOKEN_TIMEOUT", "ERR_REDIS_OOM"],
+    "expected_sources": ["doc-checkout-service", "doc-auth-service", "log-incident-2026-03-14"],
+    "expected_chains": [
+      ["ERR_REDIS_OOM", "ERR_TOKEN_TIMEOUT", "ERR_AUTH_503", "ERR_CHECKOUT_500"]
+    ]
+  },
+  {
+    "id": "cascade-redis-auth",
+    "query": "How does an ERR_REDIS_OOM in redis-cache cascade to ERR_AUTH_503 in auth-service?",
+    "expected_entities": ["redis-cache", "auth-service", "token-service", "ERR_REDIS_OOM", "ERR_TOKEN_TIMEOUT", "ERR_AUTH_503"],
+    "expected_sources": ["doc-redis-cache", "doc-token-service", "doc-auth-service"],
+    "expected_chains": [
+      ["ERR_REDIS_OOM", "ERR_TOKEN_TIMEOUT", "ERR_AUTH_503"]
+    ]
+  },
+  {
+    "id": "cascade-gateway",
+    "query": "How does an ERR_AUTH_503 in auth-service lead to ERR_GATEWAY_502 in gateway?",
+    "expected_entities": ["auth-service", "gateway", "ERR_AUTH_503", "ERR_GATEWAY_502"],
+    "expected_sources": ["doc-auth-service", "doc-gateway", "log-incident-2026-03-14"],
+    "expected_chains": [
+      ["ERR_AUTH_503", "ERR_GATEWAY_502"]
+    ]
+  },
+  {
+    "id": "auth-validation",
+    "query": "Which service does auth-service call to validate tokens, and what error does it return when that call times out?",
+    "expected_entities": ["auth-service", "token-service", "ERR_TOKEN_TIMEOUT", "ERR_AUTH_503"],
+    "expected_sources": ["doc-auth-service", "doc-token-service"],
+    "expected_chains": [
+      ["ERR_TOKEN_TIMEOUT", "ERR_AUTH_503"]
+    ]
+  },
+  {
+    "id": "http-503",
+    "query": "What does HTTP 503 mean and when should a client retry?",
+    "expected_entities": ["HTTP_503", "Retry-After"],
+    "expected_sources": ["doc-rfc-9110-http-semantics"],
+    "expected_chains": [],
+    "expected_answer_terms": ["Service Unavailable", "Retry-After", "retry"]
+  },
+  {
+    "id": "payment-cascade",
+    "query": "Why did payment-service return ERR_PAYMENT_TIMEOUT and how did it affect checkout-service?",
+    "expected_entities": ["payment-service", "checkout-service", "ERR_PAYMENT_TIMEOUT", "ERR_BANK_TIMEOUT", "ERR_CHECKOUT_500"],
+    "expected_sources": ["doc-payment-service", "doc-checkout-service"],
+    "expected_chains": [
+      ["ERR_BANK_TIMEOUT", "ERR_PAYMENT_TIMEOUT", "ERR_CHECKOUT_500"]
+    ]
+  },
+  {
+    "id": "gateway-checkout",
+    "query": "Which endpoint does gateway expose for checkout and what error is returned when auth-service is unavailable?",
+    "expected_entities": ["gateway", "auth-service", "POST /v1/checkout", "ERR_GATEWAY_502", "ERR_AUTH_503"],
+    "expected_sources": ["doc-gateway", "doc-auth-service"],
+    "expected_chains": [
+      ["ERR_AUTH_503", "ERR_GATEWAY_502"]
+    ]
+  },
+  {
+    "id": "rate-limit",
+    "query": "What causes ERR_GATEWAY_429 and how should clients back off?",
+    "expected_entities": ["gateway", "auth-service", "ERR_GATEWAY_429", "ERR_AUTH_429", "Retry-After"],
+    "expected_sources": ["doc-gateway", "doc-rfc-9110-http-semantics"],
+    "expected_chains": [
+      ["ERR_AUTH_429", "ERR_GATEWAY_429"]
+    ],
+    "expected_answer_terms": ["Retry-After"]
+  },
+  {
+    "id": "dependency-chain",
+    "query": "What is the dependency chain from gateway to redis-cache?",
+    "expected_entities": ["gateway", "auth-service", "token-service", "redis-cache"],
+    "expected_sources": ["doc-gateway", "doc-redis-cache"],
+    "expected_chains": [
+      ["gateway", "auth-service", "token-service", "redis-cache"]
+    ]
+  },
+  {
+    "id": "redis-oom-remediation",
+    "query": "What happens when redis-cache reaches its memory limit and how can the out-of-memory condition be fixed?",
+    "expected_entities": ["redis-cache", "ERR_REDIS_OOM", "token-service", "ERR_TOKEN_TIMEOUT"],
+    "expected_sources": ["doc-redis-cache", "doc-token-service"],
+    "expected_chains": [
+      ["ERR_REDIS_OOM", "ERR_TOKEN_TIMEOUT"]
+    ]
+  },
+  {
+    "id": "session-store",
+    "query": "What does auth-service use session-store for and what error does session-store return when the database is unreachable?",
+    "expected_entities": ["auth-service", "session-store", "ERR_SESSION_DB_UNAVAILABLE"],
+    "expected_sources": ["doc-session-store", "doc-auth-service"],
+    "expected_chains": [
+      ["session-store", "ERR_SESSION_DB_UNAVAILABLE"]
+    ]
+  },
+  {
+    "id": "log-cascade",
+    "query": "In the March 14 incident log, which service emitted ERR_REDIS_OOM first and which errors followed?",
+    "expected_entities": ["redis-cache", "ERR_REDIS_OOM", "ERR_TOKEN_TIMEOUT", "ERR_AUTH_503", "ERR_GATEWAY_502", "ERR_CHECKOUT_500"],
+    "expected_sources": ["log-incident-2026-03-14"],
+    "expected_chains": [
+      ["ERR_REDIS_OOM", "ERR_TOKEN_TIMEOUT", "ERR_AUTH_503", "ERR_CHECKOUT_500"]
+    ]
+  }
+]

@@ -1,0 +1,11 @@
+2026-03-14T10:02:10.900Z INFO  [gateway] request_id=req-8f21 accepted POST /v1/checkout for customer 4471
+2026-03-14T10:02:10.910Z INFO  [checkout-service] request_id=req-8f21 calling auth-service POST /v1/auth/validate
+2026-03-14T10:02:11.010Z ERROR [redis-cache] request_id=req-8f21 ERR_REDIS_OOM memory limit 512MB exceeded and no evictable keys remain
+2026-03-14T10:02:11.124Z WARN  [token-service] request_id=req-8f21 TIMEOUT waiting for redis-cache GET session:4471 after 800ms
+2026-03-14T10:02:11.125Z ERROR [token-service] request_id=req-8f21 ERR_TOKEN_TIMEOUT token validation failed after 3 retries: caused by redis-cache ERR_REDIS_OOM
+2026-03-14T10:02:11.240Z ERROR [auth-service] request_id=req-8f21 ERR_AUTH_503 upstream timeout calling token-service POST /v1/token/validate after 2000ms: caused by token-service ERR_TOKEN_TIMEOUT
+    at AuthService.validate (auth_service/handlers.py:142)
+    at AuthController.handle (auth_service/api.py:57)
+Caused by: TIMEOUT waiting for token-service POST /v1/token/validate
+2026-03-14T10:02:11.310Z ERROR [gateway] request_id=req-8f21 ERR_GATEWAY_502 upstream auth-service returned HTTP 503 for POST /v1/auth/validate: caused by auth-service ERR_AUTH_503
+2026-03-14T10:02:11.320Z ERROR [checkout-service] request_id=req-8f21 ERR_CHECKOUT_500 POST /v1/checkout failed: caused by auth-service ERR_AUTH_503
